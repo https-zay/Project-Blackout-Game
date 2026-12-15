@@ -1,4 +1,8 @@
-# Python cache
+# =====================================================================
+# Project Blackout | Repository Exclusions
+# =====================================================================
+
+# Python cache files
 __pycache__/
 *.py[cod]
 
@@ -9,7 +13,7 @@ venv/
 # Environment variables
 .env
 
-# IDE settings
+# IDE configuration
 .vscode/
 
 # Operating system files
