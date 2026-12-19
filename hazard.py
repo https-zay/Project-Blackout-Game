@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: hazard.py
-Version: 0.4.0
+Version: 0.7.0
 Purpose: Represent environmental threats and their randomized effects.
 """
 

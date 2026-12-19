@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: player.py
-Version: 0.4.0
+Version: 0.7.0
 Purpose: Manage player state, movement costs, inventory, and survival resources.
 """
 

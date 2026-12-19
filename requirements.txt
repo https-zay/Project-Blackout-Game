@@ -1,0 +1,2 @@
+# Project Blackout | Runtime Dependencies
+rich==13.9.4
