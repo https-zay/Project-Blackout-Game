@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: test_world.py
-Version: 0.7.0
+Version: 1.0.0
 Purpose: Verify navigation, hazards, mission requirements and game endings.
 """
 

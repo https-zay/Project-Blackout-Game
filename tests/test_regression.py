@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: test_regression.py
-Version: 0.7.0
+Version: 1.0.0
 Purpose: Guard against a crash when the player closes the terminal input stream.
 """
 

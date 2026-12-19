@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: test_interface.py
-Version: 0.7.0
+Version: 1.0.0
 Purpose: Verify the external Rich integration and its graceful fallback.
 """
 
@@ -75,7 +75,10 @@ def test_missing_rich_falls_back_to_plain_text(monkeypatch, capsys):
     player = Player("Isiah")
     interface.display_dashboard(player, create_world()["Control Room"], False)
     output = capsys.readouterr().out
-    assert "CONTROL ROOM" in output
+    assert "Control Room" in output
+    assert "Locate the replacement fuse and access keycard." in output
+    assert "Routes:" in output
+    assert "OFFLINE" in output
     assert "Health:" in output
     assert "75.0%" in output
 
@@ -87,3 +90,36 @@ def test_dashboard_updates_objective_after_collecting_keycard():
     interface.display_dashboard(player, create_world()["Maintenance Room"], False,
                                 Console(file=stream, width=108, force_terminal=False))
     assert "Locate the replacement fuse." in stream.getvalue()
+
+
+@pytest.mark.parametrize("has_fuse, has_keycard, powered, expected", [
+    (False, False, False, "Locate the replacement fuse and access keycard."),
+    (False, True, False, "Locate the replacement fuse."),
+    (True, False, False, "Repair the generator."),
+    (False, False, True, "Recover the access keycard."),
+    (False, True, True, "Reach and unlock the emergency exit."),
+])
+def test_mission_objective_transitions(has_fuse, has_keycard, powered, expected):
+    player = Player("Isiah")
+    if has_fuse:
+        player.add_item(create_fuse())
+    if has_keycard:
+        player.add_item(create_keycard())
+    assert interface.mission_objective(player, powered) == expected
+
+
+def test_both_renderers_use_restored_generator_description(monkeypatch, capsys):
+    player = Player("Isiah")
+    player.add_item(create_keycard())
+    room = create_world()["Generator Room"]
+    stream = StringIO()
+    interface.display_dashboard(
+        player, room, True, Console(file=stream, width=108, force_terminal=False)
+    )
+    monkeypatch.setattr(interface, "Console", None)
+    interface.display_dashboard(player, room, True)
+    plain = capsys.readouterr().out
+    for message in ("The generator is running.", "RESTORED",
+                    "Reach and unlock the emergency exit."):
+        assert message in stream.getvalue()
+        assert message in plain

@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: test_player.py
-Version: 0.7.0
+Version: 1.0.0
 Purpose: Verify player resource boundaries, item usage, and name validation.
 """
 
