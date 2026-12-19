@@ -1,6 +1,6 @@
 # Project Blackout
 
-**MS539 - Programming Concepts | Core Developer Track | v0.4.0**
+**MS539 - Programming Concepts | Core Developer Track | v0.7.0**
 
 A Python-based adventure and survival game developed for the University of Advancing Technology.
 
@@ -14,7 +14,7 @@ Core Developer Track
 
 ## Current Version
 
-v0.4.0 - Object-Oriented Game Model
+v0.7.0 - External Integration and Consolidated Game Systems
 
 ## Current Features
 
@@ -27,6 +27,9 @@ v0.4.0 - Object-Oriented Game Model
 - Functional win, lose, and quit conditions.
 - Input validation that allows the player to retry invalid selections.
 - Modular architecture with classes, functions, type hints, and docstrings.
+- JSON save/load functionality with validation and recovery from missing or malformed files.
+- Rich terminal dashboard showing live health, battery, power, inventory, routes, and the current objective.
+- Automated pytest coverage of gameplay, persistence, input errors, and the dashboard.
 
 ## Project Structure
 
@@ -37,19 +40,36 @@ project-blackout/
 ├── item.py
 ├── hazard.py
 ├── world.py
+├── persistence.py
+├── interface.py
+├── requirements.txt
+├── requirements-dev.txt
+├── pytest.ini
+├── tests/
+│   ├── test_player.py
+│   ├── test_inventory.py
+│   ├── test_world.py
+│   ├── test_persistence.py
+│   ├── test_regression.py
+│   └── test_interface.py
 ├── README.md
 └── .gitignore
 ```
 
 | File | Responsibility |
 | --- | --- |
-| `main.py` | Application entry point, menus, and gameplay coordination. |
-| `player.py` | Player class, survival resources, inventory management, and status display. |
-| `item.py` | Item class, consumable effects, and functions that create items. |
-| `hazard.py` | Hazard class and randomized environmental effects. |
-| `world.py` | Location class, world creation, movement, exploration, and facility interactions. |
-| `README.md` | Project documentation, controls, development history, and limitations. |
-| `.gitignore` | Excludes local Python, environment, and editor files from Git. |
+| `main.py` | Entry point, menus, and gameplay coordination. |
+| `player.py` | Player state, resources, inventory, and plain-text status. |
+| `item.py` | Collectible objects, consumable effects, and item factories. |
+| `hazard.py` | Environmental threats and randomized effects. |
+| `world.py` | Location objects, movement, exploration, and facility interactions. |
+| `persistence.py` | JSON serialization, save validation, and object restoration. |
+| `interface.py` | Rich terminal dashboard and plain-text fallback. |
+| `requirements.txt` | Runtime dependency. |
+| `requirements-dev.txt` | Runtime and automated testing dependencies. |
+| `tests/` | Automated unit, integration, and regression tests. |
+| `pytest.ini` | Test discovery configuration. |
+| `.gitignore` | Excludes local environments, caches, editor files, and save data. |
 
 ## Object Model
 
@@ -84,6 +104,8 @@ Composition is used because the relationships between these objects naturally fi
 | 3 | Use a medkit. |
 | 4 | Use a spare battery. |
 | 5 | Interact with facility systems. |
+| 6 | Save progress. |
+| 7 | Load the most recent save. |
 | 0 | Quit the game. |
 
 Movement options depend on the current location. Entering 0 in the destination menu cancels movement. Invalid selections prompt the player to try again without consuming resources.
@@ -97,31 +119,76 @@ The player begins with 100 health, 75% battery, and two medkits. Movement costs 
 ## Requirements
 
 - Python 3.9 or newer.
-- No external dependencies. The game uses Python's standard library.
+- Rich 13.9.4 for the enhanced terminal interface.
+- pytest for development and automated testing.
 
 ## Running the Program
 
-Open the project folder in Visual Studio Code and run:
+Open the project folder in Visual Studio Code. In the PowerShell terminal:
 
 ```powershell
-python main.py
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe main.py
 ```
 
-Windows users may also run `py main.py` if Python is available through the Python launcher.
+Using the virtual environment's Python directly avoids PowerShell activation-policy issues. Alternatively, select the `.venv` interpreter in VS Code and activate it before running `python main.py`.
+
+On macOS or Linux, use `.venv/bin/python` in place of `.\.venv\Scripts\python.exe`.
+
+## External Integration
+
+Rich is a third-party terminal formatting library. It was selected because health and flashlight battery directly determine survival in Project Blackout. The dashboard presents those resources as 20-character progress bars with the exact values, making it easier for the player to determine when to use a medkit or spare battery.
+
+The dashboard also presents the current location, description, facility power, inventory, available routes and objective. It updates after gameplay actions, including movement, resource usage, generator repair, and loading a save.
+
+The resource colors are green above 50%, yellow from above 25% through 50%, and red at 25% or below. The numeric values and bar lengths still communicate resource levels if the terminal cannot display colors. Rich formatting is isolated in `interface.py`; the existing Player and Location objects remain responsible for gameplay logic.
+
+Install the pinned version using `python -m pip install -r requirements.txt` with the project's virtual environment active. No API keys, accounts, network calls at runtime, or additional configuration are required. If Rich is unavailable, the game falls back to its earlier plain-text display.
+
+## Saving and Loading Progress
+
+Select option 6 to write the current state to `savegame.json` in the project directory. Select option 7 to restore the last saved game. The file stores player resources, inventory, power status, remaining items, and visited locations. Only known item names are converted into Item objects. A missing, unreadable, or invalid save produces an error message without replacing the active game.
+
+The JSON file is excluded from Git because it contains local player-specific progress. Older v0.6.0 saves without visited-location information can also be loaded; only the starting and current rooms are marked visited for those files.
+
+## Automated Testing
+
+Install the development requirements and run pytest:
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-dev.txt
+.\.venv\Scripts\python.exe -m pytest -v
+```
+
+The Assignment 6 function-based tests have been adapted to the object-oriented game model rather than removed from the project's development history. The new suite covers resource boundaries, item collection and consumption, navigation, both environmental hazards, win/lose conditions, JSON validation, interrupted terminal input, and Rich dashboard rendering and fallback.
 
 ## Known Limitations
 
-- The game contains five locations and uses a command-line interface.
+- The facility contains five rooms and uses a command-line interface.
 - Random encounters are limited to two environmental hazards.
-- Game progress is not saved between sessions.
-- Automated tests are not yet part of the repository.
-- There is no graphical user interface or external library integration.
+- Saving supports one local save file.
+- This Core Developer project does not require a graphical interface or external API.
 
 ## Planned Development
 
-Future milestones will focus on persistent game state, save/load functionality, error handling, automated testing, external integration, and general improvements to gameplay and reliability.
+The final milestone will focus on reviewing the complete game, running regression tests, resolving remaining issues, refining the interface and documentation, and preparing the final project release.
 
 ## Version History
+
+### v0.7.0 - External Integration and Consolidated Game Systems
+
+- Integrated Rich for resource visualization and a live facility status dashboard.
+- Consolidated the object-oriented model from v0.4.0 and JSON persistence and input exception handling from v0.6.0.
+- Adapted automated tests to the object-oriented model and added dashboard tests.
+- Documented runtime dependencies, virtual environment setup, and the external integration.
+
+### v0.6.0 - Function-Based Testing
+
+- Added automated pytest coverage to the function-based v0.3.0 project as required by Assignment 6.
+- Implemented JSON save/load and validated restoration of collected items.
+- Fixed an EOFError regression by handling terminal interruptions.
+- Maintained this procedural version separately from the object-oriented project.
 
 ### v0.4.0 - Object-Oriented Game Model
 
