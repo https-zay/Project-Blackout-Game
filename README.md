@@ -1,12 +1,10 @@
 # Project Blackout
 
-**MS539 - Programming Concepts | Core Developer Track | v0.4.0**
-
-A Python-based adventure and survival game developed for the University of Advancing Technology.
+A Python adventure and survival game developed for MS539 - Programming Concepts at the University of Advancing Technology.
 
 ## Project Description
 
-Project Blackout takes place within an underground research facility that has experienced a catastrophic failure of its critical infrastructure. The player assumes the role of a cybersecurity specialist who must explore the facility, manage resources, restore critical systems, and ultimately find a way to escape.
+Project Blackout takes place in an underground research facility following a catastrophic infrastructure failure. The player, a cybersecurity specialist, must explore the facility, manage resources, restore critical systems and escape.
 
 ## Development Track
 
@@ -14,156 +12,93 @@ Core Developer Track
 
 ## Current Version
 
-v0.4.0 - Object-Oriented Game Model
+v0.3.0 - Functions and Modular Architecture
 
 ## Current Features
 
-- Five interconnected locations with descriptions, exits, items, and hazards.
-- Continuous gameplay loop with interactive navigation.
-- Player health, flashlight battery, and inventory management.
-- Collectible item objects: medkits, spare batteries, an access keycard, and a replacement fuse.
-- Two environmental hazard objects: an electrical arc and a steam leak.
-- Random encounters, generator repair, and emergency exit access.
-- Functional win, lose, and quit conditions.
-- Input validation that allows the player to retry invalid selections.
-- Modular architecture with classes, functions, type hints, and docstrings.
+- Five interconnected locations and a continuous game loop
+- Exploration, movement, health and flashlight battery management
+- Inventory, collectible items, medkits and batteries
+- Random electrical hazards, generator repair and access control
+- Functional win and lose conditions
+- Input validation, reusable functions, module imports, type hints and docstrings
 
 ## Project Structure
 
-```text
-project-blackout/
-├── main.py
-├── player.py
-├── item.py
-├── hazard.py
-├── world.py
-├── README.md
-└── .gitignore
-```
-
-| File | Responsibility |
-| --- | --- |
-| `main.py` | Application entry point, menus, and gameplay coordination. |
-| `player.py` | Player class, survival resources, inventory management, and status display. |
-| `item.py` | Item class, consumable effects, and functions that create items. |
-| `hazard.py` | Hazard class and randomized environmental effects. |
-| `world.py` | Location class, world creation, movement, exploration, and facility interactions. |
-| `README.md` | Project documentation, controls, development history, and limitations. |
-| `.gitignore` | Excludes local Python, environment, and editor files from Git. |
-
-## Object Model
-
-### Player
-
-Represents the player character and maintains the player's name, health, flashlight battery, current location, and inventory. Methods handle movement, damage, healing, battery consumption, item collection, and item usage.
-
-### Item
-
-Represents collectible objects using a name, description, category, and effect value. Consumable items can modify the Player object's health or battery. The access keycard and replacement fuse enable facility interactions.
-
-### Hazard
-
-Represents an environmental threat with a name, description, damage amount, and safe encounter message. The `apply_effect()` method randomly determines whether a threat damages the player. The electrical arc and steam leak are separate Hazard instances with different damage amounts.
-
-### Location
-
-Represents a room with a name, description, connected exits, item objects, an optional hazard object, and visited status. Its methods manage room entry and searching, including transferring items into the player's inventory.
-
-### Object Relationships
-
-The Player object contains a list of Item objects. Each Location object contains its own available Item objects and can contain a Hazard object. Locations transfer items to the Player when searched, and hazards interact with the Player through damage methods. The world dictionary organizes Location objects by name. The game loop coordinates these objects and tracks facility power and the mission outcome.
-
-Composition is used because the relationships between these objects naturally fit the game. Inheritance has not been added because the current Core Developer design does not require a shared class hierarchy.
+| File | Purpose |
+|---|---|
+| main.py | Application entry point, menus, game loop and ending |
+| world.py | Facility layout, navigation, exploration, hazards and system interactions |
+| player.py | Player input, status, healing and battery replacement |
+| README.md | Project documentation |
+| .gitignore | Excludes local and generated files |
 
 ## Game Controls
 
 | Input | Action |
-| --- | --- |
-| 1 | Move to another room. |
-| 2 | Search the current room. |
-| 3 | Use a medkit. |
-| 4 | Use a spare battery. |
-| 5 | Interact with facility systems. |
-| 0 | Quit the game. |
+|---|---|
+| 1 | Move to another room |
+| 2 | Search the current room |
+| 3 | Use a medkit |
+| 4 | Use a spare battery |
+| 5 | Interact with facility systems |
+| 0 | Quit |
 
-Movement options depend on the current location. Entering 0 in the destination menu cancels movement. Invalid selections prompt the player to try again without consuming resources.
+Enter 0 in the destination menu to cancel movement. Invalid selections prompt the player to try again.
 
 ## Game Objective
 
-Find an access keycard and a replacement fuse, restore power to the facility, and unlock the emergency exit. The player loses if health or flashlight battery reaches zero.
+Find the access keycard and replacement fuse, restore power, and unlock the emergency exit. Health or battery depletion ends the game.
 
-The player begins with 100 health, 75% battery, and two medkits. Movement costs five battery percentage points, successful searches cost ten, and generator repair costs five. Medkits restore up to 30 health points; spare batteries restore up to 40 battery percentage points. Each hazardous room entry has a one-in-three chance of injury: electrical arcs cause 15 damage and steam leaks cause 10 damage.
+## Requirements and Running the Program
 
-## Requirements
+Python 3.9 or newer; no external game dependencies. In the VS Code terminal:
 
-- Python 3.9 or newer.
-- No external dependencies. The game uses Python's standard library.
-
-## Running the Program
-
-Open the project folder in Visual Studio Code and run:
-
-```powershell
-python main.py
-```
-
-Windows users may also run `py main.py` if Python is available through the Python launcher.
+    python main.py
 
 ## Known Limitations
 
-- The game contains five locations and uses a command-line interface.
-- Random encounters are limited to two environmental hazards.
-- Game progress is not saved between sessions.
-- Automated tests are not yet part of the repository.
-- There is no graphical user interface or external library integration.
+- Five locations with a command-line interface.
+- Electrical hazards are limited to the emergency corridor.
+- Progress is not saved between sessions.
+- Player and world state use functions and collections.
+- Automated testing has not yet been incorporated.
 
 ## Planned Development
 
-Future milestones will focus on persistent game state, save/load functionality, error handling, automated testing, external integration, and general improvements to gameplay and reliability.
+- Object-oriented programming and improved inventory architecture.
+- Additional environmental events.
+- Save/load functionality, exception handling and automated testing.
+- External library integration and general reliability improvements.
 
 ## Version History
 
-### v0.4.0 - Object-Oriented Game Model
+- v0.3.0: Refactored game into three Python modules; improved input validation, scope and documentation.
+- v0.2.0: Implemented exploration, inventory, random hazards, resource management and win/lose conditions.
+- v0.1.0: Established the initial game concept, player information and exploration decisions.
 
-- Introduced Player, Item, Hazard, and Location classes.
-- Replaced string-only inventory entries with item objects.
-- Replaced room dictionaries with interacting Location objects.
-- Moved resource and inventory behavior into appropriate classes.
-- Added a second environmental hazard in the Generator Room.
-- Retained the original controls, game world, and completion conditions.
-- Added consistent module headers and organized section comments.
+## Assignment 3.1 Debugging Report
 
-### v0.3.0 - Functions and Modular Architecture
+### Problem Identified
 
-- Refactored the game into three Python files.
-- Introduced reusable functions, parameters, return values, type hints, and docstrings.
-- Improved variable scope and input validation.
+Invalid movement input in the previous version returned the player to the main menu instead of prompting for a valid destination.
 
-### v0.2.0 - Game World and Survival Mechanics
+### Debugging Process
 
-- Introduced five interconnected locations and a continuous game loop.
-- Added inventory, resource management, random hazards, and functional game endings.
+A breakpoint was placed within the main gameplay loop in main.py. After selecting movement (option 1), execution was stepped into the movement function and through the invalid-selection handling to inspect the new loop.
 
-### v0.1.0 - Initial Prototype
+### Resolution
 
-- Established the game concept, player information, statistics, and initial exploration decisions.
+The movement validation logic was reorganized into a while loop that continues to prompt until the player provides a valid destination or cancels.
 
-## Debugging Report (Assignment 3.1)
+### Verification
 
-**Problem Identified:** In the previous version of the game, entering an invalid destination during player movement caused the main menu to be presented again instead of prompting for a valid answer. Although this did not cause the program to crash, it interrupted navigation.
-
-**Debugging Process:** I placed a breakpoint within the main gameplay loop in `main.py` and selected option 1 to initiate player movement. I continued stepping through the program until I entered an invalid destination and then stepped through the input validation logic.
-
-**Resolution:** The movement validation logic was reorganized into a while loop that continuously prompts the player until a valid destination is selected or movement is canceled.
-
-**Verification:** I continued stepping through the program until the end of the input validation process to ensure that the new loop worked as intended. This allowed me to verify that invalid input was handled without unnecessarily returning to the main menu.
+The new validation loop was stepped through to verify that invalid input was handled without returning the player to the main menu.
 
 ## Development Environment
 
-Python, Visual Studio Code, Git, and GitHub.
+Python, Visual Studio Code, Git and GitHub.
 
 ## Author
 
-Isiah Torres
-
-University of Advancing Technology
+Isiah Torres - University of Advancing Technology

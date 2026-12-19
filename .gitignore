@@ -1,19 +1,13 @@
-# =====================================================================
-# Project Blackout | Repository Exclusions
-# =====================================================================
-
-# Python cache files
+# Project Blackout | Python development exclusions
+# Interpreter caches and build artifacts
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
-# Virtual environments
+# Local environments and configuration
 .venv/
 venv/
-
-# Environment variables
 .env
-
-# IDE configuration
 .vscode/
 
 # Operating system files

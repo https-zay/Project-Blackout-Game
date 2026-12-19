@@ -1,32 +1,44 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: main.py
-Version: 0.4.0
-Purpose: Initialize the game and coordinate the main gameplay loop.
+Version: 0.3.0
+Purpose: Coordinate the function-based game loop and player interactions.
 """
 
-from player import Player, display_status, get_player_name
-from world import create_world, display_location, interact_with_systems, move_player
+from world import (
+    create_world,
+    display_location,
+    move_player,
+    search_room,
+    interact_with_systems
+)
+
+from player import (
+    get_player_name,
+    display_status,
+    use_medkit,
+    use_battery
+)
 
 
 # =====================================================================
-# User Interface
+# User interface
 # =====================================================================
 
 def display_intro() -> None:
-    """Introduce the player to the facility and their objective."""
-    print("=" * 60)
-    print("PROJECT BLACKOUT".center(60))
-    print("A Survival Adventure | v0.4.0".center(60))
-    print("=" * 60)
+    """Introduce the player to the facility and game objective."""
+    print("=" * 50)
+    print("                 PROJECT BLACKOUT")
+    print("                A Survival Adventure")
+    print("=" * 50)
+
     print("\nYou awaken inside an underground research facility.")
     print("The emergency lights flicker as alarms echo around you.")
-    print("Objective: Find a keycard and fuse, restore power, and escape.")
-    print("Keep your health and flashlight battery above zero.")
+    print("Objective: Restore critical systems and escape.")
 
 
 def display_menu() -> str:
-    """Display available actions and return a valid menu selection."""
+    """Display available actions and request a valid selection."""
     print("\n1. Move to another room")
     print("2. Search the area")
     print("3. Use a medkit")
@@ -35,71 +47,91 @@ def display_menu() -> str:
     print("0. Quit game")
 
     choice = input("\nSelect an action: ").strip()
+
     while choice not in ["0", "1", "2", "3", "4", "5"]:
         print("Invalid selection. Please try again.")
         choice = input("Select an action: ").strip()
+
     return choice
 
 
-def display_ending(player: Player, won: bool) -> None:
-    """Report the outcome and final survival resources."""
-    print("\n" + "=" * 60)
+def display_ending(player_name: str, health: int,
+                   battery_level: float, won: bool) -> None:
+    """Display the final outcome and remaining player resources."""
+    print("\n" + "=" * 50)
+
     if won:
         print("MISSION COMPLETE")
-        print(f"{player.name}, you successfully escaped the facility!")
-    elif player.health == 0:
+        print(f"{player_name}, you successfully escaped the facility!")
+
+    elif health == 0:
         print("GAME OVER - Your injuries were too severe.")
-    elif player.battery_level == 0:
+
+    elif battery_level == 0:
         print("GAME OVER - Your flashlight battery is depleted.")
+
     else:
         print("Game ended by player.")
-    print(f"Final health: {player.health}/100")
-    print(f"Final battery: {player.battery_level:.1f}%")
-    print("=" * 60)
+
+    print(f"Final health: {health}/100")
+    print(f"Final battery: {battery_level:.1f}%")
+    print("=" * 50)
 
 
 # =====================================================================
-# Application Coordination
+# Application coordination
 # =====================================================================
 
 def main() -> None:
-    """Create game objects and coordinate actions until the game ends."""
+    """Initialize game state and coordinate the main gameplay loop."""
     display_intro()
-    player = Player(get_player_name())
-    world = create_world()
+
+    player_name = get_player_name()
+    health = 100
+    battery_level = 75.0
+    current_location = "Control Room"
+    inventory = ["Medkit", "Medkit"]
     power_restored = False
     won = False
     quit_game = False
 
-    print(f"\nWelcome, {player.name}.")
+    world = create_world()
 
-    # Player and Location objects own their state and behavior. The main
-    # loop coordinates them instead of manipulating individual statistics.
-    while player.can_continue() and not won and not quit_game:
-        room = world[player.current_location]
-        display_location(room, power_restored)
-        display_status(player, power_restored)
+    print(f"\nWelcome, {player_name}.")
+
+    while health > 0 and battery_level > 0 and not won and not quit_game:
+
+        display_location(current_location, world, power_restored)
+        display_status(health, battery_level, inventory, power_restored)
+
         choice = display_menu()
 
         if choice == "1":
-            move_player(player, world)
+            current_location, health, battery_level = move_player(
+                current_location, world, health, battery_level
+            )
+
         elif choice == "2":
-            room.search(player)
+            battery_level = search_room(
+                current_location, world, inventory, battery_level
+            )
+
         elif choice == "3":
-            player.use_item("Medkit")
+            health = use_medkit(health, inventory)
+
         elif choice == "4":
-            player.use_item("Spare Battery")
+            battery_level = use_battery(battery_level, inventory)
+
         elif choice == "5":
-            power_restored, won = interact_with_systems(player, power_restored)
+            power_restored, won, battery_level = interact_with_systems(
+                current_location, inventory, power_restored, battery_level
+            )
+
         elif choice == "0":
             quit_game = True
 
-    display_ending(player, won)
+    display_ending(player_name, health, battery_level, won)
 
-
-# =====================================================================
-# Entry Point
-# =====================================================================
 
 if __name__ == "__main__":
     main()
