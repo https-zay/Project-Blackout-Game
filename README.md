@@ -1,10 +1,10 @@
 # Project Blackout
 
-**MS539 - Programming Concepts | Core Developer Track | v0.7.0**
+**MS539 - Programming Concepts | Core Developer Track | v1.0.0**
 
 A Python-based adventure and survival game developed for the University of Advancing Technology.
 
-## Project Description
+## Project Overview
 
 Project Blackout takes place within an underground research facility that has experienced a catastrophic failure of its critical infrastructure. The player assumes the role of a cybersecurity specialist who must explore the facility, manage resources, restore critical systems, and ultimately find a way to escape.
 
@@ -14,9 +14,9 @@ Core Developer Track
 
 ## Current Version
 
-v0.7.0 - External Integration and Consolidated Game Systems
+v1.0.0 - Final Release
 
-## Current Features
+## Features
 
 - Five interconnected locations with descriptions, exits, items, and hazards.
 - Continuous gameplay loop with interactive navigation.
@@ -59,12 +59,12 @@ project-blackout/
 | File | Responsibility |
 | --- | --- |
 | `main.py` | Entry point, menus, and gameplay coordination. |
-| `player.py` | Player state, resources, inventory, and plain-text status. |
+| `player.py` | Player state, resources, inventory, and name validation. |
 | `item.py` | Collectible objects, consumable effects, and item factories. |
 | `hazard.py` | Environmental threats and randomized effects. |
 | `world.py` | Location objects, movement, exploration, and facility interactions. |
 | `persistence.py` | JSON serialization, save validation, and object restoration. |
-| `interface.py` | Rich terminal dashboard and plain-text fallback. |
+| `interface.py` | Shared mission status data, Rich rendering, and plain-text fallback. |
 | `requirements.txt` | Runtime dependency. |
 | `requirements-dev.txt` | Runtime and automated testing dependencies. |
 | `tests/` | Automated unit, integration, and regression tests. |
@@ -116,19 +116,22 @@ Find an access keycard and a replacement fuse, restore power to the facility, an
 
 The player begins with 100 health, 75% battery, and two medkits. Movement costs five battery percentage points, successful searches cost ten, and generator repair costs five. Medkits restore up to 30 health points; spare batteries restore up to 40 battery percentage points. Each hazardous room entry has a one-in-three chance of injury: electrical arcs cause 15 damage and steam leaks cause 10 damage.
 
-## Requirements
+## Installation
 
 - Python 3.9 or newer.
 - Rich 13.9.4 for the enhanced terminal interface.
 - pytest for development and automated testing.
-
-## Running the Program
 
 Open the project folder in Visual Studio Code. In the PowerShell terminal:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+## Running the Game
+
+```powershell
 .\.venv\Scripts\python.exe main.py
 ```
 
@@ -144,15 +147,15 @@ The dashboard also presents the current location, description, facility power, i
 
 The resource colors are green above 50%, yellow from above 25% through 50%, and red at 25% or below. The numeric values and bar lengths still communicate resource levels if the terminal cannot display colors. Rich formatting is isolated in `interface.py`; the existing Player and Location objects remain responsible for gameplay logic.
 
-Install the pinned version using `python -m pip install -r requirements.txt` with the project's virtual environment active. No API keys, accounts, network calls at runtime, or additional configuration are required. If Rich is unavailable, the game falls back to its earlier plain-text display.
+Install the pinned version using `python -m pip install -r requirements.txt` with the project's virtual environment active. No API keys, accounts, network calls at runtime, or additional configuration are required. If Rich is unavailable, the game renders the same dashboard data in plain text. Both displays include resource bars, inventory, routes, and the current objective.
 
 ## Saving and Loading Progress
 
-Select option 6 to write the current state to `savegame.json` in the project directory. Select option 7 to restore the last saved game. The file stores player resources, inventory, power status, remaining items, and visited locations. Only known item names are converted into Item objects. A missing, unreadable, or invalid save produces an error message without replacing the active game.
+Select option 6 to write the current state to `savegame.json` in the project directory. Select option 7 to restore the last saved game. The file stores player resources, inventory, power status, remaining items, and visited locations. Only known item names are converted into Item objects. A missing, unreadable, or invalid save produces an error message without replacing the active game. Saving writes to a uniquely named temporary file in the same directory, then replaces the previous save only after writing succeeds. A failed replacement preserves the prior save; the temporary file is cleaned up when possible.
 
 The JSON file is excluded from Git because it contains local player-specific progress. Older v0.6.0 saves without visited-location information can also be loaded; only the starting and current rooms are marked visited for those files.
 
-## Automated Testing
+## Testing
 
 Install the development requirements and run pytest:
 
@@ -161,20 +164,28 @@ Install the development requirements and run pytest:
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
-The Assignment 6 function-based tests have been adapted to the object-oriented game model rather than removed from the project's development history. The new suite covers resource boundaries, item collection and consumption, navigation, both environmental hazards, win/lose conditions, JSON validation, interrupted terminal input, and Rich dashboard rendering and fallback.
+The Assignment 6 function-based tests have been adapted to the object-oriented game model rather than removed from the project's development history. The new suite covers resource boundaries, item collection and consumption, navigation, both environmental hazards, win/lose conditions, JSON validation, interrupted terminal input, and Rich dashboard rendering and fallback. The final release adds tests for objective transitions, identical essential information in the two renderers, failure during save-file replacement, restoration across separate sessions, and continued gameplay after a corrupt save. The suite contains 77 tests.
 
 ## Known Limitations
 
 - The facility contains five rooms and uses a command-line interface.
 - Random encounters are limited to two environmental hazards.
-- Saving supports one local save file.
+- Saving supports one local save file. There is no explicit save schema version or migration system beyond basic compatibility with v0.6.0 saves. Validation rejects malformed fields but does not prevent every possible manually edited game-state inconsistency.
 - This Core Developer project does not require a graphical interface or external API.
 
 ## Planned Development
 
-The final milestone will focus on reviewing the complete game, running regression tests, resolving remaining issues, refining the interface and documentation, and preparing the final project release.
+Future versions could support additional facility locations, multiple save slots with explicit schema versions, and a more complete separation of game events from terminal output. These enhancements were intentionally deferred to keep the final Core Developer release focused and maintainable.
 
 ## Version History
+
+### v1.0.0 - Final Release
+
+- Consolidated the Rich and plain-text displays around one set of dashboard rows and a reusable mission objective function.
+- Removed obsolete status-rendering functions from the Player and world modules.
+- Improved temporary save file handling and preserved valid saves during failed replacements.
+- Expanded regression and integration coverage to 77 tests.
+- Completed installation instructions, final feature documentation, and known limitations.
 
 ### v0.7.0 - External Integration and Consolidated Game Systems
 
@@ -228,6 +239,8 @@ The final milestone will focus on reviewing the complete game, running regressio
 ## Development Environment
 
 Python, Visual Studio Code, Git, and GitHub.
+
+The release was validated with Python 3.12.16, Rich 13.9.4, and pytest 9.2.0 in an isolated Linux environment. Windows PowerShell installation and execution instructions are provided above; run the suite on the local machine before submission.
 
 ## Author
 
