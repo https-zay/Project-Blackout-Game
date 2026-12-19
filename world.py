@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: world.py
-Version: 0.3.0
+Version: 0.6.0
 Purpose: Define the facility, navigation, hazards and system interactions.
 """
 

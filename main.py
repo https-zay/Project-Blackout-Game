@@ -1,10 +1,13 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: main.py
-Version: 0.3.0
+Version: 0.6.0
 Purpose: Coordinate the function-based game loop and player interactions.
 """
 
+from pathlib import Path
+
+from persistence import make_save_state, save_game, load_game, restore_world
 from world import (
     create_world,
     display_location,
@@ -19,6 +22,9 @@ from player import (
     use_medkit,
     use_battery
 )
+
+
+SAVE_PATH = Path(__file__).with_name("savegame.json")
 
 
 # =====================================================================
@@ -44,11 +50,13 @@ def display_menu() -> str:
     print("3. Use a medkit")
     print("4. Use a spare battery")
     print("5. Interact with facility systems")
+    print("6. Save progress")
+    print("7. Load progress")
     print("0. Quit game")
 
     choice = input("\nSelect an action: ").strip()
 
-    while choice not in ["0", "1", "2", "3", "4", "5"]:
+    while choice not in ["0", "1", "2", "3", "4", "5", "6", "7"]:
         print("Invalid selection. Please try again.")
         choice = input("Select an action: ").strip()
 
@@ -82,7 +90,7 @@ def display_ending(player_name: str, health: int,
 # Application coordination
 # =====================================================================
 
-def main() -> None:
+def run_game() -> None:
     """Initialize game state and coordinate the main gameplay loop."""
     display_intro()
 
@@ -127,10 +135,35 @@ def main() -> None:
                 current_location, inventory, power_restored, battery_level
             )
 
+        elif choice == "6":
+            state = make_save_state(player_name, health, battery_level,
+                                    current_location, inventory, power_restored, world)
+            save_game(SAVE_PATH, state)
+
+        elif choice == "7":
+            state = load_game(SAVE_PATH)
+            if state is not None:
+                player_name = state["player_name"]
+                health = state["health"]
+                battery_level = state["battery_level"]
+                current_location = state["current_location"]
+                inventory = state["inventory"]
+                power_restored = state["power_restored"]
+                world = restore_world(state)
+
         elif choice == "0":
             quit_game = True
 
     display_ending(player_name, health, battery_level, won)
+
+
+def main() -> None:
+    """Run the game and handle terminal input closure cleanly."""
+    try:
+        run_game()
+    except (EOFError, KeyboardInterrupt):
+        # An input stream can close at any prompt, including nested menus.
+        print("\nGame ended: input was closed or interrupted.")
 
 
 if __name__ == "__main__":

@@ -13,3 +13,7 @@ venv/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# Local game saves
+savegame.json
+savegame.json.tmp
