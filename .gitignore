@@ -26,3 +26,4 @@ Thumbs.db
 # Local game progress
 savegame.json
 savegame.json.tmp
+savegame.json.*.tmp

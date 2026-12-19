@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: main.py
-Version: 0.7.0
+Version: 1.0.0
 Purpose: Initialize the game and coordinate the main gameplay loop.
 """
 
@@ -24,7 +24,7 @@ def display_intro() -> None:
     """Introduce the player to the facility and their objective."""
     print("=" * 60)
     print("PROJECT BLACKOUT".center(60))
-    print("A Survival Adventure | v0.7.0".center(60))
+    print("A Survival Adventure | v1.0.0".center(60))
     print("=" * 60)
     print("\nYou awaken inside an underground research facility.")
     print("The emergency lights flicker as alarms echo around you.")

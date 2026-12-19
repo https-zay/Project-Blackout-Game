@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: world.py
-Version: 0.7.0
+Version: 1.0.0
 Purpose: Define facility locations, navigation, exploration, and system access.
 """
 
@@ -106,18 +106,6 @@ def create_world() -> dict[str, Location]:
 # =====================================================================
 # World Interface and Navigation
 # =====================================================================
-
-def display_location(room: Location, power_restored: bool) -> None:
-    """Show the current room and any relevant change in its condition."""
-    print("\n" + "=" * 60)
-    print(f"LOCATION: {room.name.upper()}")
-    print("-" * 60)
-    if room.name == "Generator Room" and power_restored:
-        print("The generator is running. Power has been restored.")
-        print("The damaged steam pipe is still leaking.")
-    else:
-        print(room.description)
-
 
 def move_player(player: Player, world: dict[str, Location]) -> None:
     """Validate the destination before moving the player into a room."""

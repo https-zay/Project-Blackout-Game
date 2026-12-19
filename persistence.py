@@ -1,12 +1,13 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: persistence.py
-Version: 0.7.0
+Version: 1.0.0
 Purpose: Safely serialize and restore player and location objects using JSON.
 """
 
 import json
 from pathlib import Path
+from tempfile import NamedTemporaryFile
 from typing import Optional
 
 from item import create_fuse, create_keycard, create_medkit, create_spare_battery
@@ -100,15 +101,27 @@ def validate_state(state: dict) -> None:
 def save_game(path: Path, state: dict) -> bool:
     """Write a valid save without overwriting the old file on failure."""
     path = Path(path)
-    temporary = path.with_name(path.name + ".tmp")
+    temporary = None
     try:
         validate_state(state)
-        with temporary.open("w", encoding="utf-8") as file:
+        # Keep the temporary file in the save directory for atomic replacement.
+        # Close it before replacing the target so this also works on Windows.
+        with NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent,
+            prefix=path.name + ".", suffix=".tmp", delete=False
+        ) as file:
+            temporary = Path(file.name)
             json.dump(state, file, indent=4, allow_nan=False)
         temporary.replace(path)
     except (OSError, ValueError, TypeError) as error:
         print(f"Unable to save game: {error}")
         return False
+    finally:
+        if temporary is not None:
+            try:
+                temporary.unlink(missing_ok=True)
+            except OSError as error:
+                print(f"Unable to remove temporary save: {error}")
     print("Game saved.")
     return True
 

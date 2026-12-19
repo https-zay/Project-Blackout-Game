@@ -1,12 +1,12 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: interface.py
-Version: 0.7.0
+Version: 1.0.0
 Purpose: Present live survival resources and mission information using Rich.
 """
 
-from player import Player, display_status
-from world import Location, display_location
+from player import Player
+from world import Location
 
 try:
     from rich.console import Console
@@ -40,12 +40,53 @@ def resource_bar(value: float) -> str:
 # Terminal Interface
 # =====================================================================
 
+def mission_objective(player: Player, power_restored: bool) -> str:
+    """Return the next objective based on collected items and facility power."""
+    if not power_restored:
+        if player.has_item("Replacement Fuse"):
+            return "Repair the generator."
+        if player.has_item("Access Keycard"):
+            return "Locate the replacement fuse."
+        return "Locate the replacement fuse and access keycard."
+    if not player.has_item("Access Keycard"):
+        return "Recover the access keycard."
+    return "Reach and unlock the emergency exit."
+
+
+def dashboard_rows(player: Player, room: Location,
+                   power_restored: bool) -> list[tuple[str, str, str]]:
+    """Prepare the same label, value, and style data for both renderers."""
+    description = room.description
+    if room.name == "Generator Room" and power_restored:
+        description = "The generator is running. The damaged steam pipe is still leaking."
+
+    return [
+        ("Survivor", player.name, ""),
+        ("Location", room.name, ""),
+        ("Situation", description, ""),
+        ("Health", f"{resource_bar(player.health)} {player.health}/100",
+         resource_style(player.health)),
+        ("Flashlight", f"{resource_bar(player.battery_level)} {player.battery_level:.1f}%",
+         resource_style(player.battery_level)),
+        ("Power", "RESTORED" if power_restored else "OFFLINE",
+         "green" if power_restored else "bold red"),
+        ("Inventory", ", ".join(item.name for item in player.inventory) or "Empty", ""),
+        ("Routes", ", ".join(room.exits), ""),
+        ("Objective", mission_objective(player, power_restored), "bold cyan"),
+    ]
+
+
 def display_dashboard(player: Player, room: Location, power_restored: bool,
                       console=None) -> None:
-    """Render current resources and mission status without modifying game state."""
+    """Render the same game state with or without Rich."""
+    rows = dashboard_rows(player, room, power_restored)
+    title = "PROJECT BLACKOUT | FACILITY STATUS"
+
     if Console is None:
-        display_location(room, power_restored)
-        display_status(player, power_restored)
+        print("\n" + title)
+        print("-" * 60)
+        for label, value, _ in rows:
+            print(f"{label + ':':<12} {value}")
         return
 
     if console is None:
@@ -54,42 +95,7 @@ def display_dashboard(player: Player, room: Location, power_restored: bool,
     table = Table.grid(padding=(0, 2))
     table.add_column(style="bold")
     table.add_column()
-    table.add_row("Survivor", Text(player.name))
-    table.add_row("Location", Text(room.name))
-    if room.name == "Generator Room" and power_restored:
-        description = "The generator is running. The damaged steam pipe is still leaking."
-    else:
-        description = room.description
-    table.add_row("Situation", Text(description))
-    table.add_row("Health", Text(
-        f"{resource_bar(player.health)} {player.health}/100",
-        style=resource_style(player.health)
-    ))
-    table.add_row("Flashlight", Text(
-        f"{resource_bar(player.battery_level)} {player.battery_level:.1f}%",
-        style=resource_style(player.battery_level)
-    ))
-    table.add_row("Power", Text(
-        "RESTORED" if power_restored else "OFFLINE",
-        style="green" if power_restored else "bold red"
-    ))
-    inventory = ", ".join(item.name for item in player.inventory) or "Empty"
-    table.add_row("Inventory", Text(inventory))
-    table.add_row("Routes", Text(", ".join(room.exits)))
-
-    if not power_restored and not player.has_item("Replacement Fuse"):
-        if player.has_item("Access Keycard"):
-            objective = "Locate the replacement fuse."
-        else:
-            objective = "Locate the replacement fuse and access keycard."
-    elif not power_restored:
-        objective = "Repair the generator."
-    elif not player.has_item("Access Keycard"):
-        objective = "Recover the access keycard."
-    else:
-        objective = "Reach and unlock the emergency exit."
-    table.add_row("Objective", Text(objective, style="bold cyan"))
-
-    # Text objects keep player-provided names separate from Rich markup.
-    console.print(Panel(table, title="PROJECT BLACKOUT | FACILITY STATUS",
-                        border_style="cyan", expand=False))
+    for label, value, style in rows:
+        # Text objects prevent user-provided names from becoming Rich markup.
+        table.add_row(label, Text(value, style=style))
+    console.print(Panel(table, title=title, border_style="cyan", expand=False))

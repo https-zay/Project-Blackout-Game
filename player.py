@@ -1,7 +1,7 @@
 """Project Blackout | MS539 - Programming Concepts
 
 Module: player.py
-Version: 0.7.0
+Version: 1.0.0
 Purpose: Manage player state, movement costs, inventory, and survival resources.
 """
 
@@ -88,12 +88,3 @@ def get_player_name() -> str:
         name = input("Please enter your name: ").strip()
     return name
 
-
-def display_status(player: Player, power_restored: bool) -> None:
-    """Display current resources, facility power, and inventory names."""
-    print(f"\nHealth:         {player.health}/100")
-    print(f"Flashlight:     {player.battery_level:.1f}%")
-    print(f"Power restored: {'Yes' if power_restored else 'No'}")
-    # Inventory stores objects; only their names are needed for the interface.
-    names = [item.name for item in player.inventory]
-    print("Inventory:      " + (", ".join(names) if names else "Empty"))
